@@ -1,0 +1,9 @@
+{
+  "scenario": "03-unschedulable",
+  "namespace": "korb-s03-unschedulable",
+  "rule_id": "unschedulable-insufficient-resources",
+  "target": {
+    "kind": "Pod",
+    "name": "big"
+  }
+}

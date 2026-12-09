@@ -1,0 +1,1 @@
+{"schema_version":"1","context":"kind-korb-poc","provider":"kind","expected_addons":["coredns","kindnet"]}

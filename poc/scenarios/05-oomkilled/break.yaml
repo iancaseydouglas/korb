@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korb-s05-oomkilled
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hungry
+  namespace: korb-s05-oomkilled
+  labels: {app: hungry}
+spec:
+  containers:
+    - name: hungry
+      image: python:3.12-alpine
+      command: ["python", "-c", "import time; b = b'x' * (128 * 1024 * 1024); time.sleep(3600)"]
+      resources:
+        limits:
+          memory: 32Mi

@@ -1,0 +1,9 @@
+{
+  "scenario": "04-no-endpoints",
+  "namespace": "korb-s04-no-endpoints",
+  "rule_id": "no-endpoints-selector-mismatch",
+  "target": {
+    "kind": "Service",
+    "name": "web"
+  }
+}

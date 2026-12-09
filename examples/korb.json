@@ -1,0 +1,7 @@
+{
+  "schema_version": "1",
+  "layers": ["layers/builtin", "layers/team"],
+  "values": "values",
+  "secrets": "secrets",
+  "cache_dir": "../.korb/cache"
+}

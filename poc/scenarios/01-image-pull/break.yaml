@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korb-s01-image-pull
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: korb-s01-image-pull
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      containers:
+        - name: web
+          image: nginx:0.0.0-korb-tag-does-not-exist

@@ -1,0 +1,246 @@
+{
+ "server_version": "v1.29.2",
+ "objects": {
+  "v1/Node": [
+   {
+    "kind": "Node",
+    "metadata": {
+     "name": "n1",
+     "labels": {
+      "io.x-k8s.kind.cluster": "korb-poc"
+     }
+    },
+    "spec": {
+     "providerID": "kind://docker/korb-poc/n1"
+    }
+   }
+  ],
+  "v1/Pod": [
+   {
+    "kind": "Pod",
+    "metadata": {
+     "name": "imgpull",
+     "namespace": "s1",
+     "labels": {}
+    },
+    "spec": {
+     "containers": [
+      {
+       "name": "c",
+       "image": "nginx:1.25"
+      }
+     ]
+    },
+    "status": {
+     "phase": "Pending",
+     "containerStatuses": [
+      {
+       "name": "c",
+       "state": {
+        "waiting": {
+         "reason": "ImagePullBackOff"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "kind": "Pod",
+    "metadata": {
+     "name": "cfg",
+     "namespace": "s2",
+     "labels": {}
+    },
+    "spec": {
+     "containers": [
+      {
+       "name": "c",
+       "image": "nginx:1.25"
+      }
+     ]
+    },
+    "status": {
+     "phase": "Pending",
+     "containerStatuses": [
+      {
+       "name": "c",
+       "state": {
+        "waiting": {
+         "reason": "CreateContainerConfigError"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "kind": "Pod",
+    "metadata": {
+     "name": "big",
+     "namespace": "s3",
+     "labels": {}
+    },
+    "spec": {
+     "containers": [
+      {
+       "name": "c",
+       "image": "nginx:1.25"
+      }
+     ]
+    },
+    "status": {
+     "phase": "Pending",
+     "conditions": [
+      {
+       "type": "PodScheduled",
+       "status": "False",
+       "reason": "Unschedulable"
+      }
+     ]
+    }
+   },
+   {
+    "kind": "Pod",
+    "metadata": {
+     "name": "api-1",
+     "namespace": "s4",
+     "labels": {
+      "app": "api"
+     }
+    },
+    "spec": {
+     "containers": [
+      {
+       "name": "c",
+       "image": "nginx:1.25"
+      }
+     ]
+    },
+    "status": {
+     "phase": "Running",
+     "containerStatuses": [
+      {
+       "name": "c",
+       "state": {
+        "running": {}
+       }
+      }
+     ]
+    }
+   },
+   {
+    "kind": "Pod",
+    "metadata": {
+     "name": "oom",
+     "namespace": "s5",
+     "labels": {}
+    },
+    "spec": {
+     "containers": [
+      {
+       "name": "c",
+       "image": "x",
+       "resources": {
+        "limits": {
+         "memory": "32Mi"
+        },
+        "env": []
+       }
+      }
+     ]
+    },
+    "status": {
+     "phase": "Running",
+     "containerStatuses": [
+      {
+       "name": "c",
+       "state": {
+        "running": {}
+       },
+       "lastState": {
+        "terminated": {
+         "reason": "OOMKilled"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "v1/Service": [
+   {
+    "kind": "Service",
+    "metadata": {
+     "name": "web",
+     "namespace": "s4"
+    },
+    "spec": {
+     "selector": {
+      "app": "web"
+     }
+    }
+   }
+  ],
+  "discovery.k8s.io/v1/EndpointSlice": [
+   {
+    "kind": "EndpointSlice",
+    "metadata": {
+     "name": "web-x",
+     "namespace": "s4",
+     "labels": {
+      "kubernetes.io/service-name": "web"
+     }
+    },
+    "endpoints": []
+   }
+  ],
+  "v1/Event": [
+   {
+    "kind": "Event",
+    "metadata": {
+     "name": "imgpull.Failed",
+     "namespace": "s1"
+    },
+    "involvedObject": {
+     "kind": "Pod",
+     "name": "imgpull",
+     "namespace": "s1"
+    },
+    "reason": "Failed",
+    "message": "Failed to pull image: manifest unknown: not found",
+    "type": "Warning"
+   },
+   {
+    "kind": "Event",
+    "metadata": {
+     "name": "cfg.Failed",
+     "namespace": "s2"
+    },
+    "involvedObject": {
+     "kind": "Pod",
+     "name": "cfg",
+     "namespace": "s2"
+    },
+    "reason": "Failed",
+    "message": "Error: configmap \"app-config\" not found",
+    "type": "Warning"
+   },
+   {
+    "kind": "Event",
+    "metadata": {
+     "name": "big.FailedScheduling",
+     "namespace": "s3"
+    },
+    "involvedObject": {
+     "kind": "Pod",
+     "name": "big",
+     "namespace": "s3"
+    },
+    "reason": "FailedScheduling",
+    "message": "0/3 nodes are available: 3 Insufficient cpu.",
+    "type": "Warning"
+   }
+  ]
+ }
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korb.dev/schemas/config.schema.json",
+  "title": "korb.json (meta-config: pointers only)",
+  "type": "object",
+  "$defs": {
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![A-Za-z][A-Za-z0-9+.-]*:)[^\\n\\r{}\\[\\]\"]+$",
+      "x-message": "must be a plain path (no inline data, URLs, or env:/file: references)"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/path"
+      },
+      "x-message": "must be a list of path strings",
+      "default": [
+        "layers/builtin"
+      ]
+    },
+    "values": {
+      "$ref": "#/$defs/path",
+      "default": "values"
+    },
+    "secrets": {
+      "$ref": "#/$defs/path",
+      "default": "secrets"
+    },
+    "cache_dir": {
+      "$ref": "#/$defs/path",
+      "default": ".korb/cache"
+    }
+  },
+  "required": [
+    "schema_version",
+    "layers"
+  ],
+  "additionalProperties": false
+}

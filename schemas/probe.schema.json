@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korb.dev/schemas/probe.schema.json",
+  "title": "Probe row (one JSON object per line in probes.d/*.jsonl)",
+  "description": "Rows are partials: only id is required per row. null deletes a field. Fetch actions get/list/events/logs exist today; exec, dns, http and tls are reserved: add them to $defs/fetch.properties.action.enum together with an engine action.",
+  "type": "object",
+  "x-required-after-merge": ["kind", "expr"],
+  "$defs": {
+    "fetch": {
+      "type": "object",
+      "properties": {
+        "as": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "x-message": "must be an identifier usable in a CEL expression"},
+        "action": {"enum": ["get", "list", "events", "logs"]},
+        "resource": {"type": "string"},
+        "namespace": {"type": "string"},
+        "name": {"type": "string"},
+        "label_selector": {"type": "string"},
+        "field_selector": {"type": "string"},
+        "container": {"type": "string"},
+        "previous": {"type": "boolean"},
+        "tail_lines": {"type": "integer", "minimum": 1}
+      },
+      "required": ["as", "action"],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "1"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$", "x-message": "must be lowercase letters, digits, '-' or '_'"},
+    "kind": {"type": "string", "minLength": 1},
+    "fetch": {"type": "array", "items": {"$ref": "#/$defs/fetch"}, "x-merge": "replace", "default": []},
+    "expr": {"type": "string", "minLength": 1},
+    "evidence": {"type": "array", "items": {"type": "string"}, "x-merge": "replace", "default": []},
+    "notes": {"type": "string", "default": ""}
+  },
+  "required": ["id"],
+  "additionalProperties": false
+}

@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korb-s02-missing-configmap
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: korb-s02-missing-configmap
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+          env:
+            - name: APP_MODE
+              valueFrom:
+                configMapKeyRef:
+                  name: app-settings
+                  key: mode

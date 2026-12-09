@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korb.dev/schemas/rule.schema.json",
+  "title": "Rule row (one JSON object per line in rules.d/*.jsonl)",
+  "description": "Rows are partials: only id is required per row. null deletes a field. Fields listed in x-required-after-merge must exist once all layers are merged.",
+  "type": "object",
+  "x-required-after-merge": ["title", "severity", "match", "explain", "fix"],
+  "x-required-in-objects-after-merge": {"match": ["kind"]},
+  "properties": {
+    "schema_version": {"const": "1"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$", "x-message": "must be lowercase letters, digits, '-' or '_'"},
+    "enabled": {"type": "boolean", "default": true},
+    "severity": {"enum": ["low", "medium", "high", "critical"], "default": "medium"},
+    "title": {"type": "string", "minLength": 1},
+    "scope": {
+      "type": "object",
+      "properties": {
+        "providers": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "x-merge": "union", "default": []},
+        "k8s_min": {"type": "string", "default": ""},
+        "k8s_max": {"type": "string", "default": ""},
+        "requires": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "x-merge": "union", "default": []}
+      },
+      "additionalProperties": false
+    },
+    "match": {
+      "type": "object",
+      "properties": {
+        "kind": {"type": "string", "minLength": 1},
+        "probe": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "confirm": {"type": "array", "items": {"type": "string", "minLength": 1}, "x-merge": "replace", "default": []},
+    "explain": {"type": "string", "minLength": 1},
+    "fix": {"type": "string", "minLength": 1},
+    "refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "x-merge": "union", "default": []},
+    "tags": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "x-merge": "union", "default": []},
+    "source": {"type": "string", "default": ""},
+    "author": {"type": "string", "default": ""},
+    "notes": {"type": "string", "default": ""}
+  },
+  "required": ["id"],
+  "additionalProperties": false
+}

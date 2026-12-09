@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# korb
+.venv/
+.korb/
+*.py[cod]
+.cache/
+.env.*
+*.pem
+*.key
+*.token
+*.kubeconfig
+kubeconfig
+secrets.local/
+.DS_Store
+*.secret

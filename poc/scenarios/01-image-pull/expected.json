@@ -1,0 +1,9 @@
+{
+  "scenario": "01-image-pull",
+  "namespace": "korb-s01-image-pull",
+  "rule_id": "image-pull-not-found",
+  "target": {
+    "kind": "Pod",
+    "name_prefix": "web-"
+  }
+}

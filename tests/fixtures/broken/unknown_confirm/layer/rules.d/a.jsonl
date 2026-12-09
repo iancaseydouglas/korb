@@ -1,0 +1,1 @@
+{"schema_version": "1", "id": "r1", "severity": "high", "title": "T", "match": {"kind": "Pod", "probe": "p1"}, "confirm": ["p1", "ghost"], "explain": "E", "fix": "F"}

@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korb-s03-unschedulable
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: big
+  namespace: korb-s03-unschedulable
+  labels: {app: big}
+spec:
+  containers:
+    - name: big
+      image: nginx:1.27
+      resources:
+        requests:
+          cpu: "64"
+          memory: 512Gi

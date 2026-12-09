@@ -1,0 +1,8 @@
+{
+  "schema_version": "1",
+  "layers": [
+    "layer_a",
+    "layer_b"
+  ],
+  "cache_dir": ".korb/cache"
+}

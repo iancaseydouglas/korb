@@ -1,0 +1,9 @@
+{
+  "scenario": "05-oomkilled",
+  "namespace": "korb-s05-oomkilled",
+  "rule_id": "oomkilled-limit-too-low",
+  "target": {
+    "kind": "Pod",
+    "name": "hungry"
+  }
+}

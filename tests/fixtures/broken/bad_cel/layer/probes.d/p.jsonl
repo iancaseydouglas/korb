@@ -1,0 +1,2 @@
+{"schema_version": "1", "id": "p1", "kind": "Pod", "fetch": [], "expr": "target.status.phase == 'Pending'", "evidence": []}
+{"schema_version": "1", "id": "p2", "kind": "Pod", "fetch": [], "expr": "target.status.phase ==", "evidence": []}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korb.dev/schemas/layer.schema.json",
+  "title": "Layer manifest (layer.json)",
+  "type": "object",
+  "x-scope-priorities": {"builtin": 0, "org": 100, "team": 200, "cluster": 300, "session": 400},
+  "properties": {
+    "schema_version": {"const": "1"},
+    "name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "x-message": "must be a name of letters, digits, '.', '_' or '-'"},
+    "scope": {"enum": ["builtin", "org", "team", "cluster", "session"]},
+    "priority": {"type": "integer", "minimum": 0},
+    "rules": {"type": "string", "minLength": 1, "default": "rules.d"},
+    "probes": {"type": "string", "minLength": 1, "default": "probes.d"}
+  },
+  "required": ["schema_version", "name", "scope"],
+  "additionalProperties": false
+}

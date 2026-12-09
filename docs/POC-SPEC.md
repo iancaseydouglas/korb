@@ -1,6 +1,6 @@
 # korb: Proof-of-Concept Spec (for Claude Code)
 
-> Status: DRAFT for Ian's review. Do not implement until Ian confirms.
+> Status: approved 2026-12-08
 > Repo: github.com/iancaseydouglas/korb (private)
 
 ## 1. What korb is
@@ -142,10 +142,11 @@ Each scenario folder holds `break.yaml`, the rule and probe rows for it (placed 
 - No session folders, `distill`, rule packs, SQLite search index, or community harvesting yet. Keep the design open for all of them.
 
 ## 12. Build order (IMPORTANT for Claude)
-1. **Ian builds these by hand. Claude must not generate them:** the schemas in `schemas/`, the `korb.json` loader and layer resolution in `config.py` and `loader.py`, and the validator in `validate.py`.
-2. **Ian then hand-writes scenario 04 end to end**, including its rule, probe, and manifest, as the reference example.
-3. **Only after Ian says so, Claude generates** `kind-bootstrap.sh`, `scaffold.py` (`rules new` and friends), scenarios 01, 02, 03, and 05 following the 04 pattern, the CEL evaluator, the fetch actions, and `diagnose`.
-4. **The end-to-end test** covers bring-up, each breakage, diagnosis, and the acceptance checks.
+Ian approved the spec on 2026-12-08 and wants nothing built by hand. Claude Code builds everything, in this order:
+1. **Core:** the schemas in `schemas/`, `config.py` (the `korb.json` loader and layer resolution), `loader.py`, `merge.py`, `validate.py`, the example data in `examples/`, and their unit tests, including the deliberately broken fixtures.
+2. **Engine and CLI:** the CEL evaluator (`cel_eval.py`), the fetch actions (`fetch.py`), `diagnose.py`, `scaffold.py` (`rules new` and friends), and `cli.py`, with unit tests.
+3. **POC cluster:** `poc/kind-bootstrap.sh`, `poc/kind-config.yaml`, all five scenarios (01 to 05, including 04) with their rule and probe rows and `expected.json`, and the end-to-end tests.
+4. **The end-to-end test** covers bring-up, each breakage, diagnosis, and the acceptance checks in section 10.
 
 ## 13. Open questions
 - Should the rule fields stay as in 4.3, or should `match` become flat fields?

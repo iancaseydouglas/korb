@@ -1,0 +1,9 @@
+{
+  "scenario": "02-missing-configmap",
+  "namespace": "korb-s02-missing-configmap",
+  "rule_id": "missing-configmap",
+  "target": {
+    "kind": "Pod",
+    "name_prefix": "web-"
+  }
+}

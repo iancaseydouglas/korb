@@ -1,0 +1,2 @@
+{"id": "r2", "severity": "low", "title": "x", "match": {"kind": "Pod"}, "explain": "e", "fix": "f"}
+{"id": "r1", "severity": "low"}

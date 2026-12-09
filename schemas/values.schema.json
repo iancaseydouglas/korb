@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korb.dev/schemas/values.schema.json",
+  "title": "Cluster values (values/<cluster>.json)",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": "1"},
+    "context": {"type": "string", "minLength": 1},
+    "provider": {"type": "string", "default": ""},
+    "expected_addons": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "default": []},
+    "notes": {"type": "string", "default": ""}
+  },
+  "required": ["schema_version", "context"],
+  "additionalProperties": false
+}

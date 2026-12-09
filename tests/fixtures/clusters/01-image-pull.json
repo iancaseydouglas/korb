@@ -1,0 +1,452 @@
+{
+  "server_version": "v1.32.2",
+  "objects": {
+    "v1/Node": [
+      {
+        "apiVersion": "v1",
+        "kind": "Node",
+        "metadata": {
+          "name": "korb-poc-control-plane",
+          "uid": "node-korb-poc-control-plane",
+          "labels": {
+            "beta.kubernetes.io/arch": "amd64",
+            "beta.kubernetes.io/os": "linux",
+            "kubernetes.io/arch": "amd64",
+            "kubernetes.io/hostname": "korb-poc-control-plane",
+            "kubernetes.io/os": "linux",
+            "node-role.kubernetes.io/control-plane": ""
+          },
+          "creationTimestamp": "2026-12-09T10:00:00Z"
+        },
+        "spec": {
+          "providerID": "kind://docker/korb-poc/korb-poc-control-plane"
+        },
+        "status": {
+          "capacity": {
+            "cpu": "8",
+            "memory": "32780000Ki",
+            "pods": "110"
+          },
+          "allocatable": {
+            "cpu": "8",
+            "memory": "32780000Ki",
+            "pods": "110"
+          },
+          "conditions": [
+            {
+              "type": "Ready",
+              "status": "True",
+              "reason": "KubeletReady"
+            }
+          ],
+          "nodeInfo": {
+            "kubeletVersion": "v1.32.2"
+          }
+        }
+      },
+      {
+        "apiVersion": "v1",
+        "kind": "Node",
+        "metadata": {
+          "name": "korb-poc-worker",
+          "uid": "node-korb-poc-worker",
+          "labels": {
+            "beta.kubernetes.io/arch": "amd64",
+            "beta.kubernetes.io/os": "linux",
+            "kubernetes.io/arch": "amd64",
+            "kubernetes.io/hostname": "korb-poc-worker",
+            "kubernetes.io/os": "linux"
+          },
+          "creationTimestamp": "2026-12-09T10:00:00Z"
+        },
+        "spec": {
+          "providerID": "kind://docker/korb-poc/korb-poc-worker"
+        },
+        "status": {
+          "capacity": {
+            "cpu": "8",
+            "memory": "32780000Ki",
+            "pods": "110"
+          },
+          "allocatable": {
+            "cpu": "8",
+            "memory": "32780000Ki",
+            "pods": "110"
+          },
+          "conditions": [
+            {
+              "type": "Ready",
+              "status": "True",
+              "reason": "KubeletReady"
+            }
+          ],
+          "nodeInfo": {
+            "kubeletVersion": "v1.32.2"
+          }
+        }
+      },
+      {
+        "apiVersion": "v1",
+        "kind": "Node",
+        "metadata": {
+          "name": "korb-poc-worker2",
+          "uid": "node-korb-poc-worker2",
+          "labels": {
+            "beta.kubernetes.io/arch": "amd64",
+            "beta.kubernetes.io/os": "linux",
+            "kubernetes.io/arch": "amd64",
+            "kubernetes.io/hostname": "korb-poc-worker2",
+            "kubernetes.io/os": "linux"
+          },
+          "creationTimestamp": "2026-12-09T10:00:00Z"
+        },
+        "spec": {
+          "providerID": "kind://docker/korb-poc/korb-poc-worker2"
+        },
+        "status": {
+          "capacity": {
+            "cpu": "8",
+            "memory": "32780000Ki",
+            "pods": "110"
+          },
+          "allocatable": {
+            "cpu": "8",
+            "memory": "32780000Ki",
+            "pods": "110"
+          },
+          "conditions": [
+            {
+              "type": "Ready",
+              "status": "True",
+              "reason": "KubeletReady"
+            }
+          ],
+          "nodeInfo": {
+            "kubeletVersion": "v1.32.2"
+          }
+        }
+      }
+    ],
+    "v1/Pod": [
+      {
+        "apiVersion": "v1",
+        "kind": "Pod",
+        "metadata": {
+          "name": "coredns-668d6bf9bc-abcde",
+          "namespace": "kube-system",
+          "uid": "kube-system-coredns-668d6bf9bc-abcde",
+          "labels": {
+            "k8s-app": "kube-dns"
+          },
+          "creationTimestamp": "2026-12-09T10:00:00Z"
+        },
+        "spec": {
+          "containers": [
+            {
+              "name": "c",
+              "image": "registry.k8s.io/pause:3.10"
+            }
+          ],
+          "restartPolicy": "Always",
+          "schedulerName": "default-scheduler",
+          "nodeName": "korb-poc-worker"
+        },
+        "status": {
+          "phase": "Running",
+          "conditions": [
+            {
+              "type": "PodScheduled",
+              "status": "True"
+            },
+            {
+              "type": "Ready",
+              "status": "True"
+            }
+          ],
+          "containerStatuses": [
+            {
+              "name": "c",
+              "image": "registry.k8s.io/pause:3.10",
+              "imageID": "",
+              "ready": true,
+              "restartCount": 0,
+              "started": true,
+              "state": {
+                "running": {
+                  "startedAt": "2026-12-09T10:00:00Z"
+                }
+              }
+            }
+          ],
+          "podIP": "10.244.1.5"
+        }
+      },
+      {
+        "apiVersion": "v1",
+        "kind": "Pod",
+        "metadata": {
+          "name": "etcd-korb-poc-control-plane",
+          "namespace": "kube-system",
+          "uid": "kube-system-etcd-korb-poc-control-plane",
+          "labels": {
+            "component": "etcd"
+          },
+          "creationTimestamp": "2026-12-09T10:00:00Z"
+        },
+        "spec": {
+          "containers": [
+            {
+              "name": "c",
+              "image": "registry.k8s.io/pause:3.10"
+            }
+          ],
+          "restartPolicy": "Always",
+          "schedulerName": "default-scheduler",
+          "nodeName": "korb-poc-worker"
+        },
+        "status": {
+          "phase": "Running",
+          "conditions": [
+            {
+              "type": "PodScheduled",
+              "status": "True"
+            },
+            {
+              "type": "Ready",
+              "status": "True"
+            }
+          ],
+          "containerStatuses": [
+            {
+              "name": "c",
+              "image": "registry.k8s.io/pause:3.10",
+              "imageID": "",
+              "ready": true,
+              "restartCount": 0,
+              "started": true,
+              "state": {
+                "running": {
+                  "startedAt": "2026-12-09T10:00:00Z"
+                }
+              }
+            }
+          ],
+          "podIP": "10.244.1.5"
+        }
+      },
+      {
+        "apiVersion": "v1",
+        "kind": "Pod",
+        "metadata": {
+          "name": "kindnet-4mx8z",
+          "namespace": "kube-system",
+          "uid": "kube-system-kindnet-4mx8z",
+          "labels": {
+            "app": "kindnet"
+          },
+          "creationTimestamp": "2026-12-09T10:00:00Z"
+        },
+        "spec": {
+          "containers": [
+            {
+              "name": "c",
+              "image": "registry.k8s.io/pause:3.10"
+            }
+          ],
+          "restartPolicy": "Always",
+          "schedulerName": "default-scheduler",
+          "nodeName": "korb-poc-worker"
+        },
+        "status": {
+          "phase": "Running",
+          "conditions": [
+            {
+              "type": "PodScheduled",
+              "status": "True"
+            },
+            {
+              "type": "Ready",
+              "status": "True"
+            }
+          ],
+          "containerStatuses": [
+            {
+              "name": "c",
+              "image": "registry.k8s.io/pause:3.10",
+              "imageID": "",
+              "ready": true,
+              "restartCount": 0,
+              "started": true,
+              "state": {
+                "running": {
+                  "startedAt": "2026-12-09T10:00:00Z"
+                }
+              }
+            }
+          ],
+          "podIP": "10.244.1.5"
+        }
+      },
+      {
+        "apiVersion": "v1",
+        "kind": "Pod",
+        "metadata": {
+          "name": "web-7c5b9d8f64-k9x2m",
+          "namespace": "korb-s01-image-pull",
+          "uid": "korb-s01-image-pull-web-7c5b9d8f64-k9x2m",
+          "labels": {
+            "app": "web",
+            "pod-template-hash": "7c5b9d8f64"
+          },
+          "creationTimestamp": "2026-12-09T10:00:00Z"
+        },
+        "spec": {
+          "containers": [
+            {
+              "name": "web",
+              "image": "nginx:0.0.0-korb-tag-does-not-exist"
+            }
+          ],
+          "restartPolicy": "Always",
+          "schedulerName": "default-scheduler",
+          "nodeName": "korb-poc-worker2"
+        },
+        "status": {
+          "phase": "Pending",
+          "conditions": [
+            {
+              "type": "PodScheduled",
+              "status": "True"
+            },
+            {
+              "type": "Ready",
+              "status": "False",
+              "reason": "ContainersNotReady"
+            }
+          ],
+          "containerStatuses": [
+            {
+              "name": "web",
+              "image": "nginx:0.0.0-korb-tag-does-not-exist",
+              "imageID": "",
+              "ready": false,
+              "restartCount": 0,
+              "started": false,
+              "state": {
+                "waiting": {
+                  "reason": "ImagePullBackOff",
+                  "message": "Back-off pulling image \"nginx:0.0.0-korb-tag-does-not-exist\""
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "v1/Service": [
+      {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "kubernetes",
+          "namespace": "default"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "ports": [
+            {
+              "port": 443
+            }
+          ]
+        }
+      }
+    ],
+    "discovery.k8s.io/v1/EndpointSlice": [
+      {
+        "apiVersion": "discovery.k8s.io/v1",
+        "kind": "EndpointSlice",
+        "metadata": {
+          "name": "kubernetes-x7k2p",
+          "namespace": "default",
+          "labels": {
+            "kubernetes.io/service-name": "kubernetes"
+          }
+        },
+        "addressType": "IPv4",
+        "ports": [
+          {
+            "name": "",
+            "port": 80,
+            "protocol": "TCP"
+          }
+        ],
+        "endpoints": [
+          {
+            "addresses": [
+              "172.18.0.2"
+            ],
+            "conditions": {
+              "ready": true
+            }
+          }
+        ]
+      }
+    ],
+    "v1/Event": [
+      {
+        "apiVersion": "v1",
+        "kind": "Event",
+        "metadata": {
+          "name": "web-7c5b9d8f64-k9x2m.failed",
+          "namespace": "korb-s01-image-pull"
+        },
+        "involvedObject": {
+          "kind": "Pod",
+          "namespace": "korb-s01-image-pull",
+          "name": "web-7c5b9d8f64-k9x2m"
+        },
+        "type": "Warning",
+        "reason": "Failed",
+        "message": "Failed to pull image \"nginx:0.0.0-korb-tag-does-not-exist\": rpc error: code = NotFound desc = failed to pull and unpack image \"docker.io/library/nginx:0.0.0-korb-tag-does-not-exist\": failed to resolve reference \"docker.io/library/nginx:0.0.0-korb-tag-does-not-exist\": docker.io/library/nginx:0.0.0-korb-tag-does-not-exist: not found",
+        "count": 3,
+        "lastTimestamp": "2026-12-09T10:00:00Z"
+      },
+      {
+        "apiVersion": "v1",
+        "kind": "Event",
+        "metadata": {
+          "name": "web-7c5b9d8f64-k9x2m.backoff",
+          "namespace": "korb-s01-image-pull"
+        },
+        "involvedObject": {
+          "kind": "Pod",
+          "namespace": "korb-s01-image-pull",
+          "name": "web-7c5b9d8f64-k9x2m"
+        },
+        "type": "Warning",
+        "reason": "BackOff",
+        "message": "Back-off pulling image \"nginx:0.0.0-korb-tag-does-not-exist\"",
+        "count": 3,
+        "lastTimestamp": "2026-12-09T10:00:00Z"
+      },
+      {
+        "apiVersion": "v1",
+        "kind": "Event",
+        "metadata": {
+          "name": "web-7c5b9d8f64-k9x2m.pulling",
+          "namespace": "korb-s01-image-pull"
+        },
+        "involvedObject": {
+          "kind": "Pod",
+          "namespace": "korb-s01-image-pull",
+          "name": "web-7c5b9d8f64-k9x2m"
+        },
+        "type": "Normal",
+        "reason": "Pulling",
+        "message": "Pulling image \"nginx:0.0.0-korb-tag-does-not-exist\"",
+        "count": 3,
+        "lastTimestamp": "2026-12-09T10:00:00Z"
+      }
+    ]
+  }
+}

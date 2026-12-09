@@ -1,0 +1,2 @@
+{"id":"image-pull-not-found","severity":"critical","fix":"Fix the image tag, then confirm the tag exists in the team registry (registry.example.internal) before redeploying.","tags":["team-platform","paging"],"refs":["https://wiki.example.internal/runbooks/image-pull"],"author":"platform-team","notes":null}
+{"id":"oomkilled-limit-too-low","severity":"medium","tags":["capacity"]}
