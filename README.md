@@ -1,117 +1,181 @@
-# korb
+
+<h1 align="center">korb</h1>
+
+
+<p align="center">
+  <img src="assets/korb-logo.webp" width="640" alt="korb">
+</p>
+
+**korb looks deep into your Kubernetes cluster and sees *why* it is broken.** 
+
+
+korb is a CLI that diagnoses unhealthy or failing workloads and explains the cause with evidence and a fix. It works the same on EKS, AKS, GKE, bare metal, and local clusters.
+
+
+## How it works
+
+korb's diagnostic knowledge lives in data files, not code:
+
+- **Rules** describe a failure: what it looks like, how to confirm it, what it means, and how to fix it.
+- **Probes** check a condition against the cluster. Each probe fetches what it needs with a fixed set of read-only actions (`get`, `list`, `events`, `logs`) and evaluates a [CEL](https://cel.dev/) expression that returns true or false.
+- **Layers** group rules and probes. A team can override or extend the built-in rules without touching them.
+
+The engine is small, written in Python 3.11+, and only loads, validates, merges, and runs that data. Every data file is plain JSON or JSON Lines, so a future engine in another language can reuse all of it unchanged.
+
+### Design guarantees
+
+- **Read-only.** korb never changes your cluster.
+- **Secrets stay secret.** Secret files hold references (`env:NAME`, `file:/path`) that are resolved in memory and never stored, logged, cached, or printed.
+- **Validated first.** Every command validates all config and data before doing anything else.
 
 ## Quick start
 
-Linux with `make`, `git`, `curl`, `sudo` and Python 3.11+ (with the `venv` module). Docker, kind and
-kubectl are installed only if missing.
-
-`make` is required for the commands below. Install it with `sudo apt-get install -y make`
-(Debian/Ubuntu) or `sudo dnf install -y make` (Fedora/RHEL). Without make, run
-`./poc/quickstart.sh all`, which is exactly what `make quickstart` runs.
-
-The repository is private: you must be authenticated to GitHub (for example `gh auth login`, an SSH
-key, or a personal access token) before cloning.
+Bring up the POC cluster, break it on purpose, and let korb find the cause:
 
 ```bash
-git clone https://github.com/iancaseydouglas/korb.git
-# or over SSH: git clone git@github.com:iancaseydouglas/korb.git
-cd korb
-make quickstart          # no make: ./poc/quickstart.sh all
+poc/kind-bootstrap.sh up          # create the korb-poc kind cluster
+poc/kind-bootstrap.sh break 04    # apply scenario 04: Service selector mismatch
+korb diagnose                     # find and explain the problem
+poc/kind-bootstrap.sh reset 04    # undo the breakage
+poc/kind-bootstrap.sh down        # delete the cluster
 ```
 
-`./poc/quickstart.sh prereqs` first checks curl, sudo, python3 (3.11+) and python3-venv, prints the
-exact install command for anything missing (for example `sudo apt-get install -y python3-venv`) and
-stops.
+`kind-bootstrap.sh` is idempotent and runs on Linux. If they're missing, it installs Docker, a pinned version of kind, and kubectl. The cluster has one control-plane node and two workers, with host ports 80 and 443 mapped to the control plane.
 
-This checks/installs prerequisites, creates `.venv` and installs korb, creates the kind cluster
-`korb-poc`, runs `korb validate`, then for each of the 5 scenarios: reset, break, wait (up to
-`VERIFY_TIMEOUT`, default 180s) for the failure to be diagnosed, print the finding, check the rule id
-from `expected.json`, reset. It is safe to re-run (cluster and venv are reused). Expected ending:
+## Commands
 
-```
-#   SCENARIO                 RESULT
-1   01-image-pull            PASS
-2   02-missing-configmap     PASS
-3   03-unschedulable         PASS
-4   04-no-endpoints          PASS
-5   05-oomkilled             PASS
-
-OVERALL: PASS (5/5)
-```
-
-While a scenario runs you see this (scenario 4 shown; `kubectl` output omitted):
-
-```
-==> scenario 4: reset, break, diagnose
-[korb-poc] reset 04-no-endpoints
-[korb-poc] applied 04-no-endpoints in namespace korb-s04-no-endpoints
-[HIGH] Service selects no pods (no-endpoints-selector-mismatch)
-  target: Service korb-s04-no-endpoints/web
-  fix:    Align spec.selector with the pod template labels.
-[korb-poc] verify ok: 04-no-endpoints produced the expected rule
-
-==> scenario 4: reset
-[korb-poc] reset 04-no-endpoints
-```
-
-Any failure names the step (`FAILED at step: ...`) and the command exits non-zero; a failed scenario
-shows as FAIL and the run still finishes the rest. If Docker was just installed and your user is not
-in the `docker` group yet, the script prints the fix (`newgrp docker`, or log out and in) and stops;
-then re-run `make quickstart`. `KORB_NO_INSTALL=1 make prereqs` only reports what is missing.
-
-| Target | What it does |
+| Command | What it does |
 |---|---|
-| `make prereqs` | check/install docker, kind, kubectl; check docker access |
-| `make venv` | create `.venv` and `pip install -e '.[dev]'` |
-| `make up` | create (or reuse) the kind cluster |
-| `make validate` | `korb validate` on `examples/korb.json` |
-| `make test` | unit tests (`pytest -q`, no cluster needed) |
-| `make scenario N=4` | reset, break, diagnose, check, reset one scenario |
-| `make down` | delete the kind cluster (prints that there is nothing to delete, exit 0, if kind or the cluster is absent) |
-| `make clean` | remove `.venv`, `.korb` and `examples/.korb` only |
+| `korb validate` | Validates all config, rules, and probes |
+| `korb diagnose [--namespace N] [--json]` | Detects the provider and Kubernetes version, runs matching rules, and prints findings with evidence |
+| `korb rules list` | Lists the merged rules |
+| `korb rules show <id> [--trace]` | Shows a merged rule; `--trace` shows which layer and file each field came from |
+| `korb rules new [--layer L] [--edit]` | Scaffolds a new rule, prompting for required fields (or opening `$EDITOR` with `--edit`), validates it, and appends it to the layer |
+| `korb probes new` | Scaffolds a new probe the same way |
+| `korb config new` | Scaffolds a new `korb.json` |
 
-Tear down: `make down` (cluster), then `make clean` (venv and cache).
+## Configuration
 
-Diagnoses *why* a Kubernetes cluster is unhealthy, using data-only rules and probes (JSON Lines + CEL).
-See `docs/POC-SPEC.md` for the design.
+Every command starts from `korb.json`, found in this order:
 
-## Running the POC
+1. `--config <path>`
+2. the `KORB_CONFIG` environment variable
+3. `./korb.json`
 
-Setup (Python 3.11+):
+`korb.json` holds pointers only. Apart from `schema_version`, every value is a path or a list of paths, and korb rejects anything else. Relative paths resolve from the directory that contains `korb.json`.
 
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -e '.[dev]'
-.venv/bin/korb validate --config examples/korb.json
+```json
+{
+  "schema_version": "1",
+  "layers": ["examples/layers/builtin", "examples/layers/team"],
+  "values": "examples/values",
+  "secrets": "examples/secrets",
+  "cache_dir": ".korb/cache"
+}
 ```
 
-Offline (no cluster needed): the tests run `diagnose` against API-shaped fixtures in
-`tests/fixtures/clusters/`, and you can try it by hand:
+- **`values/<cluster>.json`** holds cluster-specific data, such as the context name, expected add-ons, and a provider override.
+- **`secrets/<cluster>.json`** holds references only, for example `{"token": "env:KORB_TOKEN"}`.
 
-```bash
-.venv/bin/korb diagnose --config examples/korb.json --fixture tests/fixtures/clusters/04-no-endpoints.json
-.venv/bin/pytest -q
+## Layers
+
+Each layer directory has a `layer.json` manifest:
+
+```json
+{"schema_version":"1","name":"team-platform","scope":"team","priority":200,"rules":"rules.d","probes":"probes.d"}
 ```
 
-On a Linux machine with Docker support (the script installs Docker, kind and kubectl if missing,
-and needs `sudo`; `KIND_VERSION` is pinned in the script):
+| Scope | Default priority |
+|---|---|
+| `builtin` | 0 |
+| `org` | 100 |
+| `team` | 200 |
+| `cluster` | 300 |
+| `session` | 400 |
 
-```bash
-poc/kind-bootstrap.sh up          # 1 control-plane + 2 workers, host ports 80/443 mapped
-poc/kind-bootstrap.sh break 1     # scenarios 1-5, each in its own namespace
-poc/kind-bootstrap.sh verify 1    # runs `korb diagnose --json`, checks expected.json's rule id
-.venv/bin/korb diagnose --config examples/korb.json --namespace korb-s01-image-pull
-poc/kind-bootstrap.sh reset 1     # deletes the scenario namespace
-poc/kind-bootstrap.sh down
+The higher priority wins. The order of `layers` in `korb.json` doesn't matter, and neither does the order of files inside `rules.d/` and `probes.d/`. If two layers share a priority and set the same field on the same id, validation fails.
+
+### How layers merge
+
+When a higher-priority layer defines an `id` that already exists, it merges into the lower one:
+
+- Objects deep-merge key by key.
+- Arrays follow a per-field strategy set in the schema (`x-merge`). `tags`, `refs`, `scope.providers`, and `scope.requires` take the union; `confirm` and `fetch` replace the earlier list.
+- `null` deletes a field.
+- `{"id":"x","enabled":false}` disables rule `x`.
+
+## Writing rules
+
+One rule per line in `rules.d/*.jsonl`:
+
+```json
+{"schema_version":"1","id":"no-endpoints-selector-mismatch","enabled":true,"severity":"high","title":"Service selects no pods","scope":{"providers":[],"k8s_min":"","k8s_max":"","requires":[]},"match":{"kind":"Service","probe":"service_has_no_endpoints"},"confirm":["selector_matches_no_pods"],"explain":"The Service's selector matches no running pod labels, so it has no endpoints.","fix":"Align spec.selector with the pod template labels.","refs":["https://kubernetes.io/docs/concepts/services-networking/service/"],"tags":["networking","service"],"source":"builtin","author":"","notes":""}
 ```
 
-| # | Scenario | Rule id |
+- `severity` is `low`, `medium`, `high`, or `critical`.
+- An empty string or empty list means "any".
+- `match.probe` selects candidates; every probe in `confirm` must also pass.
+- Rows nest at most two levels deep; `scope` and `match` are the only objects.
+
+## Writing probes
+
+One probe per line in `probes.d/*.jsonl`:
+
+```json
+{"schema_version":"1","id":"service_has_no_endpoints","kind":"Service","fetch":[{"as":"eps","action":"list","resource":"discovery.k8s.io/v1/EndpointSlice","namespace":"{{target.namespace}}","label_selector":"kubernetes.io/service-name={{target.name}}"}],"expr":"eps.all(s, !has(s.endpoints) || size(s.endpoints) == 0)","evidence":["eps"],"notes":""}
+```
+
+- `fetch` gathers data using the built-in actions: `get`, `list`, `events`, and `logs`.
+- `expr` is a CEL expression that receives `target` (the object being checked) plus each fetch result under its `as` name, and returns a bool.
+- `evidence` names the fetch results to show alongside a finding.
+- Probes can't run code. New capabilities come from new fetch actions in the engine (`exec`, `dns`, `http`, and `tls` are planned).
+
+## Validation
+
+Validation runs before every command. It checks each file against its JSON Schema (Draft 2020-12) and also catches:
+
+- duplicate ids within a layer
+- a `match.probe` or `confirm` entry that names a missing probe
+- CEL expressions that don't compile
+- priority conflicts between layers
+- non-path values in `korb.json`
+
+It stops at the first error and reports the file, line, and field, then exits with code 2:
+
+```
+examples/layers/team/rules.d/net.jsonl:12: severity: must be one of low, medium, high, critical
+```
+
+Results are cached in `cache_dir` by each file's sha256, so unchanged files are skipped. Use `--no-cache` to force a full check.
+
+## POC scenarios
+
+| # | Breakage | What korb reports |
 |---|---|---|
-| 1 | image tag does not exist | `image-pull-not-found` |
-| 2 | missing ConfigMap | `missing-configmap` |
-| 3 | 64 CPU / 512Gi request | `unschedulable-insufficient-resources` |
-| 4 | Service selector matches no pods | `no-endpoints-selector-mismatch` |
-| 5 | 32Mi limit, 128Mi allocation | `oomkilled-limit-too-low` |
+| 01 | Deployment uses an image tag that doesn't exist | ImagePullBackOff: image or tag not found |
+| 02 | Pod references a missing ConfigMap | CreateContainerConfigError: ConfigMap missing |
+| 03 | Pod requests 64 CPU and 512Gi of memory | Pending/Unschedulable: insufficient resources |
+| 04 | Service selects `app: web`, pods are labeled `app: api` | No endpoints: selector mismatch |
+| 05 | 32Mi memory limit on a process that allocates 128Mi | OOMKilled: memory limit too low |
 
-`tests/test_e2e_kind.py` runs this flow for real and is skipped automatically when `docker`, `kind`
-or `kubectl` is not on `PATH`.
+Each scenario in `poc/scenarios/` contains `break.yaml`, its rule and probe rows, and `expected.json`. Apply one with `poc/kind-bootstrap.sh break <n>`, check it with `verify <n>`, and undo it with `reset <n>`. On a healthy cluster, korb reports no high or critical findings.
+
+## Repository layout
+
+```
+korb/
+  korb/          Python engine (cli, config, loader, validate, merge, cel_eval, fetch, diagnose, scaffold)
+  schemas/       JSON Schemas for korb.json, layers, rules, probes, values, and secrets
+  examples/      sample korb.json, builtin and team layers, values, and secrets
+  poc/           kind bootstrap script, cluster config, and the five scenarios
+  tests/         unit tests, broken fixtures, and end-to-end tests
+  docs/          design docs, including POC-SPEC.md
+```
+
+## Not in the POC
+
+- A web UI or terminal UI
+- Cloud integrations beyond kind
+- Session folders, `distill`, rule packs, a SQLite search index, and community rule harvesting
+
+The design leaves room for all of these.
