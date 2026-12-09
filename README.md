@@ -3,7 +3,7 @@
 
 
 <p align="center">
-  <img src="assets/korb-logo.webp" width="512" alt="korb">
+  <img src="assets/korb-logo.webp" width="384" alt="korb">
 </p>
 
 **korb looks deep into your Kubernetes cluster and sees *why* it is broken.** 
