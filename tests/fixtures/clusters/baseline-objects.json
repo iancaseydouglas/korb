@@ -1,0 +1,226 @@
+{
+ "objects": {
+  "v1/Pod": [
+   {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+     "name": "baseline-web-7d9f6c5b8-4hq2z",
+     "namespace": "korb-baseline",
+     "uid": "korb-baseline-baseline-web-7d9f6c5b8-4hq2z",
+     "labels": {
+      "app": "baseline-web"
+     },
+     "creationTimestamp": "2026-12-09T10:00:00Z"
+    },
+    "spec": {
+     "containers": [
+      {
+       "name": "c",
+       "image": "nginx:1.27"
+      }
+     ],
+     "restartPolicy": "Always",
+     "schedulerName": "default-scheduler",
+     "nodeName": "korb-poc-worker"
+    },
+    "status": {
+     "phase": "Running",
+     "conditions": [
+      {
+       "type": "PodScheduled",
+       "status": "True"
+      },
+      {
+       "type": "Ready",
+       "status": "True"
+      }
+     ],
+     "containerStatuses": [
+      {
+       "name": "c",
+       "image": "nginx:1.27",
+       "imageID": "",
+       "ready": true,
+       "restartCount": 0,
+       "started": true,
+       "state": {
+        "running": {
+         "startedAt": "2026-12-09T10:00:00Z"
+        }
+       }
+      }
+     ],
+     "podIP": "10.244.1.21"
+    }
+   },
+   {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+     "name": "baseline-web-7d9f6c5b8-w8t5n",
+     "namespace": "korb-baseline",
+     "uid": "korb-baseline-baseline-web-7d9f6c5b8-w8t5n",
+     "labels": {
+      "app": "baseline-web"
+     },
+     "creationTimestamp": "2026-12-09T10:00:00Z"
+    },
+    "spec": {
+     "containers": [
+      {
+       "name": "c",
+       "image": "nginx:1.27"
+      }
+     ],
+     "restartPolicy": "Always",
+     "schedulerName": "default-scheduler",
+     "nodeName": "korb-poc-worker2"
+    },
+    "status": {
+     "phase": "Running",
+     "conditions": [
+      {
+       "type": "PodScheduled",
+       "status": "True"
+      },
+      {
+       "type": "Ready",
+       "status": "True"
+      }
+     ],
+     "containerStatuses": [
+      {
+       "name": "c",
+       "image": "nginx:1.27",
+       "imageID": "",
+       "ready": true,
+       "restartCount": 0,
+       "started": true,
+       "state": {
+        "running": {
+         "startedAt": "2026-12-09T10:00:00Z"
+        }
+       }
+      }
+     ],
+     "podIP": "10.244.2.17"
+    }
+   }
+  ],
+  "v1/Service": [
+   {
+    "apiVersion": "v1",
+    "kind": "Service",
+    "metadata": {
+     "name": "baseline-web",
+     "namespace": "korb-baseline",
+     "uid": "korb-baseline-svc-baseline-web"
+    },
+    "spec": {
+     "type": "ClusterIP",
+     "selector": {
+      "app": "baseline-web"
+     },
+     "ports": [
+      {
+       "port": 80,
+       "protocol": "TCP",
+       "targetPort": 80
+      }
+     ],
+     "clusterIP": "10.96.40.8"
+    }
+   }
+  ],
+  "discovery.k8s.io/v1/EndpointSlice": [
+   {
+    "apiVersion": "discovery.k8s.io/v1",
+    "kind": "EndpointSlice",
+    "metadata": {
+     "name": "baseline-web-m4k2x",
+     "namespace": "korb-baseline",
+     "labels": {
+      "kubernetes.io/service-name": "baseline-web"
+     }
+    },
+    "addressType": "IPv4",
+    "ports": [
+     {
+      "name": "",
+      "port": 80,
+      "protocol": "TCP"
+     }
+    ],
+    "endpoints": [
+     {
+      "addresses": [
+       "10.244.1.21"
+      ],
+      "conditions": {
+       "ready": true,
+       "serving": true,
+       "terminating": false
+      },
+      "targetRef": {
+       "kind": "Pod",
+       "name": "baseline-web-7d9f6c5b8-4hq2z",
+       "namespace": "korb-baseline"
+      }
+     },
+     {
+      "addresses": [
+       "10.244.2.17"
+      ],
+      "conditions": {
+       "ready": true,
+       "serving": true,
+       "terminating": false
+      },
+      "targetRef": {
+       "kind": "Pod",
+       "name": "baseline-web-7d9f6c5b8-w8t5n",
+       "namespace": "korb-baseline"
+      }
+     }
+    ]
+   }
+  ],
+  "v1/ConfigMap": [
+   {
+    "apiVersion": "v1",
+    "kind": "ConfigMap",
+    "metadata": {
+     "name": "baseline-index",
+     "namespace": "korb-baseline"
+    },
+    "data": {
+     "index.html": "<p>healthy</p>"
+    }
+   }
+  ],
+  "apps/v1/Deployment": [
+   {
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+     "name": "baseline-web",
+     "namespace": "korb-baseline"
+    },
+    "spec": {
+     "replicas": 2,
+     "selector": {
+      "matchLabels": {
+       "app": "baseline-web"
+      }
+     }
+    },
+    "status": {
+     "replicas": 2,
+     "readyReplicas": 2,
+     "availableReplicas": 2
+    }
+   }
+  ]
+ }
+}

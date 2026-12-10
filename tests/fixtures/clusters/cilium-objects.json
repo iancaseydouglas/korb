@@ -1,0 +1,477 @@
+{
+ "objects": {
+  "v1/Pod": [
+   {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+     "name": "cilium-x7k2p",
+     "namespace": "kube-system",
+     "uid": "kube-system-cilium-x7k2p",
+     "labels": {
+      "k8s-app": "cilium"
+     },
+     "creationTimestamp": "2026-12-09T10:00:00Z"
+    },
+    "spec": {
+     "containers": [
+      {
+       "name": "c",
+       "image": "quay.io/cilium/cilium:v1.19.11"
+      }
+     ],
+     "restartPolicy": "Always",
+     "schedulerName": "default-scheduler",
+     "nodeName": "korb-poc-worker"
+    },
+    "status": {
+     "phase": "Running",
+     "conditions": [
+      {
+       "type": "PodScheduled",
+       "status": "True"
+      },
+      {
+       "type": "Ready",
+       "status": "True"
+      }
+     ],
+     "containerStatuses": [
+      {
+       "name": "c",
+       "image": "quay.io/cilium/cilium:v1.19.11",
+       "imageID": "",
+       "ready": true,
+       "restartCount": 0,
+       "started": true,
+       "state": {
+        "running": {
+         "startedAt": "2026-12-09T10:00:00Z"
+        }
+       }
+      }
+     ],
+     "podIP": "172.18.0.3"
+    }
+   },
+   {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+     "name": "cilium-m3n4b",
+     "namespace": "kube-system",
+     "uid": "kube-system-cilium-m3n4b",
+     "labels": {
+      "k8s-app": "cilium"
+     },
+     "creationTimestamp": "2026-12-09T10:00:00Z"
+    },
+    "spec": {
+     "containers": [
+      {
+       "name": "c",
+       "image": "quay.io/cilium/cilium:v1.19.11"
+      }
+     ],
+     "restartPolicy": "Always",
+     "schedulerName": "default-scheduler",
+     "nodeName": "korb-poc-worker2"
+    },
+    "status": {
+     "phase": "Running",
+     "conditions": [
+      {
+       "type": "PodScheduled",
+       "status": "True"
+      },
+      {
+       "type": "Ready",
+       "status": "True"
+      }
+     ],
+     "containerStatuses": [
+      {
+       "name": "c",
+       "image": "quay.io/cilium/cilium:v1.19.11",
+       "imageID": "",
+       "ready": true,
+       "restartCount": 0,
+       "started": true,
+       "state": {
+        "running": {
+         "startedAt": "2026-12-09T10:00:00Z"
+        }
+       }
+      }
+     ],
+     "podIP": "172.18.0.4"
+    }
+   },
+   {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+     "name": "cilium-q2w8e",
+     "namespace": "kube-system",
+     "uid": "kube-system-cilium-q2w8e",
+     "labels": {
+      "k8s-app": "cilium"
+     },
+     "creationTimestamp": "2026-12-09T10:00:00Z"
+    },
+    "spec": {
+     "containers": [
+      {
+       "name": "c",
+       "image": "quay.io/cilium/cilium:v1.19.11"
+      }
+     ],
+     "restartPolicy": "Always",
+     "schedulerName": "default-scheduler",
+     "nodeName": "korb-poc-control-plane"
+    },
+    "status": {
+     "phase": "Running",
+     "conditions": [
+      {
+       "type": "PodScheduled",
+       "status": "True"
+      },
+      {
+       "type": "Ready",
+       "status": "True"
+      }
+     ],
+     "containerStatuses": [
+      {
+       "name": "c",
+       "image": "quay.io/cilium/cilium:v1.19.11",
+       "imageID": "",
+       "ready": true,
+       "restartCount": 0,
+       "started": true,
+       "state": {
+        "running": {
+         "startedAt": "2026-12-09T10:00:00Z"
+        }
+       }
+      }
+     ],
+     "podIP": "172.18.0.2"
+    }
+   },
+   {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+     "name": "cilium-envoy-r4t6y",
+     "namespace": "kube-system",
+     "uid": "kube-system-cilium-envoy-r4t6y",
+     "labels": {
+      "k8s-app": "cilium-envoy"
+     },
+     "creationTimestamp": "2026-12-09T10:00:00Z"
+    },
+    "spec": {
+     "containers": [
+      {
+       "name": "c",
+       "image": "quay.io/cilium/cilium-envoy:v1.34"
+      }
+     ],
+     "restartPolicy": "Always",
+     "schedulerName": "default-scheduler",
+     "nodeName": "korb-poc-worker"
+    },
+    "status": {
+     "phase": "Running",
+     "conditions": [
+      {
+       "type": "PodScheduled",
+       "status": "True"
+      },
+      {
+       "type": "Ready",
+       "status": "True"
+      }
+     ],
+     "containerStatuses": [
+      {
+       "name": "c",
+       "image": "quay.io/cilium/cilium-envoy:v1.34",
+       "imageID": "",
+       "ready": true,
+       "restartCount": 0,
+       "started": true,
+       "state": {
+        "running": {
+         "startedAt": "2026-12-09T10:00:00Z"
+        }
+       }
+      }
+     ],
+     "podIP": "172.18.0.3"
+    }
+   },
+   {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+     "name": "cilium-operator-5f7d6b8c9-k9x2m",
+     "namespace": "kube-system",
+     "uid": "kube-system-cilium-operator-5f7d6b8c9-k9x2m",
+     "labels": {
+      "io.cilium/app": "operator",
+      "name": "cilium-operator"
+     },
+     "creationTimestamp": "2026-12-09T10:00:00Z"
+    },
+    "spec": {
+     "containers": [
+      {
+       "name": "c",
+       "image": "quay.io/cilium/operator-generic:v1.19.11"
+      }
+     ],
+     "restartPolicy": "Always",
+     "schedulerName": "default-scheduler",
+     "nodeName": "korb-poc-worker2"
+    },
+    "status": {
+     "phase": "Running",
+     "conditions": [
+      {
+       "type": "PodScheduled",
+       "status": "True"
+      },
+      {
+       "type": "Ready",
+       "status": "True"
+      }
+     ],
+     "containerStatuses": [
+      {
+       "name": "c",
+       "image": "quay.io/cilium/operator-generic:v1.19.11",
+       "imageID": "",
+       "ready": true,
+       "restartCount": 0,
+       "started": true,
+       "state": {
+        "running": {
+         "startedAt": "2026-12-09T10:00:00Z"
+        }
+       }
+      }
+     ],
+     "podIP": "172.18.0.4"
+    }
+   },
+   {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+     "name": "hubble-relay-6b7c8d9f5-j8h7g",
+     "namespace": "kube-system",
+     "uid": "kube-system-hubble-relay-6b7c8d9f5-j8h7g",
+     "labels": {
+      "k8s-app": "hubble-relay"
+     },
+     "creationTimestamp": "2026-12-09T10:00:00Z"
+    },
+    "spec": {
+     "containers": [
+      {
+       "name": "c",
+       "image": "quay.io/cilium/hubble-relay:v1.19.11"
+      }
+     ],
+     "restartPolicy": "Always",
+     "schedulerName": "default-scheduler",
+     "nodeName": "korb-poc-worker"
+    },
+    "status": {
+     "phase": "Running",
+     "conditions": [
+      {
+       "type": "PodScheduled",
+       "status": "True"
+      },
+      {
+       "type": "Ready",
+       "status": "True"
+      }
+     ],
+     "containerStatuses": [
+      {
+       "name": "c",
+       "image": "quay.io/cilium/hubble-relay:v1.19.11",
+       "imageID": "",
+       "ready": true,
+       "restartCount": 0,
+       "started": true,
+       "state": {
+        "running": {
+         "startedAt": "2026-12-09T10:00:00Z"
+        }
+       }
+      }
+     ],
+     "podIP": "10.244.1.30"
+    }
+   }
+  ],
+  "v1/Service": [
+   {
+    "apiVersion": "v1",
+    "kind": "Service",
+    "metadata": {
+     "name": "hubble-peer",
+     "namespace": "kube-system",
+     "uid": "kube-system-svc-hubble-peer"
+    },
+    "spec": {
+     "type": "ClusterIP",
+     "selector": {
+      "k8s-app": "cilium"
+     },
+     "ports": [
+      {
+       "port": 443,
+       "protocol": "TCP",
+       "targetPort": 443
+      }
+     ],
+     "clusterIP": "10.96.50.1"
+    }
+   },
+   {
+    "apiVersion": "v1",
+    "kind": "Service",
+    "metadata": {
+     "name": "hubble-relay",
+     "namespace": "kube-system",
+     "uid": "kube-system-svc-hubble-relay"
+    },
+    "spec": {
+     "type": "ClusterIP",
+     "selector": {
+      "k8s-app": "hubble-relay"
+     },
+     "ports": [
+      {
+       "port": 80,
+       "protocol": "TCP",
+       "targetPort": 80
+      }
+     ],
+     "clusterIP": "10.96.50.2"
+    }
+   }
+  ],
+  "discovery.k8s.io/v1/EndpointSlice": [
+   {
+    "apiVersion": "discovery.k8s.io/v1",
+    "kind": "EndpointSlice",
+    "metadata": {
+     "name": "hubble-peer-b7c2d",
+     "namespace": "kube-system",
+     "labels": {
+      "kubernetes.io/service-name": "hubble-peer"
+     }
+    },
+    "addressType": "IPv4",
+    "ports": [
+     {
+      "name": "",
+      "port": 443,
+      "protocol": "TCP"
+     }
+    ],
+    "endpoints": [
+     {
+      "addresses": [
+       "172.18.0.3"
+      ],
+      "conditions": {
+       "ready": true,
+       "serving": true,
+       "terminating": false
+      },
+      "targetRef": {
+       "kind": "Pod",
+       "name": "cilium-x7k2p",
+       "namespace": "kube-system"
+      }
+     },
+     {
+      "addresses": [
+       "172.18.0.4"
+      ],
+      "conditions": {
+       "ready": true,
+       "serving": true,
+       "terminating": false
+      },
+      "targetRef": {
+       "kind": "Pod",
+       "name": "cilium-m3n4b",
+       "namespace": "kube-system"
+      }
+     },
+     {
+      "addresses": [
+       "172.18.0.2"
+      ],
+      "conditions": {
+       "ready": true,
+       "serving": true,
+       "terminating": false
+      },
+      "targetRef": {
+       "kind": "Pod",
+       "name": "cilium-q2w8e",
+       "namespace": "kube-system"
+      }
+     }
+    ]
+   },
+   {
+    "apiVersion": "discovery.k8s.io/v1",
+    "kind": "EndpointSlice",
+    "metadata": {
+     "name": "hubble-relay-t5y6u",
+     "namespace": "kube-system",
+     "labels": {
+      "kubernetes.io/service-name": "hubble-relay"
+     }
+    },
+    "addressType": "IPv4",
+    "ports": [
+     {
+      "name": "",
+      "port": 80,
+      "protocol": "TCP"
+     }
+    ],
+    "endpoints": [
+     {
+      "addresses": [
+       "10.244.1.30"
+      ],
+      "conditions": {
+       "ready": true,
+       "serving": true,
+       "terminating": false
+      },
+      "targetRef": {
+       "kind": "Pod",
+       "name": "hubble-relay-6b7c8d9f5-j8h7g",
+       "namespace": "kube-system"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

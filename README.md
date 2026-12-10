@@ -30,17 +30,157 @@ The engine is small, written in Python 3.11+, and only loads, validates, merges,
 
 ## Quick start
 
-Bring up the POC cluster, break it on purpose, and let korb find the cause:
+Bring up a healthy POC cluster, break it on purpose, and let korb find the cause:
 
 ```bash
-poc/kind-bootstrap.sh up          # create the korb-poc kind cluster
-poc/kind-bootstrap.sh break 04    # apply scenario 04: Service selector mismatch
-korb diagnose                     # find and explain the problem
-poc/kind-bootstrap.sh reset 04    # undo the breakage
-poc/kind-bootstrap.sh down        # delete the cluster
+make quickstart                              # prereqs, venv, validate, cluster, health gate; then stops
+make break N=4                               # apply scenario 04 (Service selector mismatch) and leave it broken
+.venv/bin/korb diagnose --config examples/korb.json    # find and explain the problem
+make revert N=4                              # undo it and re-check that the cluster is healthy
+make down                                    # delete the cluster
 ```
 
-`kind-bootstrap.sh` is idempotent and runs on Linux. If they're missing, it installs Docker, a pinned version of kind, and kubectl. The cluster has one control-plane node and two workers, with host ports 80 and 443 mapped to the control plane.
+A plain `make quickstart` never breaks anything. It stops at a healthy cluster, and failure scenarios run only when you opt in (see [Quick start options](#quick-start-options)).
+
+`poc/kind-bootstrap.sh` is idempotent and runs on Linux (x86_64 and aarch64). If they're missing, it installs Docker, a pinned version of kind, and kubectl, and checks the sha256 of every downloaded binary before installing it. Set `KORB_NO_INSTALL=1` to report what is missing instead of installing it. The cluster has one control-plane node and two workers, with host ports 80 and 443 mapped to the control plane.
+
+### What the first run does
+
+`make quickstart` runs these steps in order and stops at the first problem, with a non-zero exit and a message that names the step:
+
+1. **prereqs**: checks curl, sudo, Python 3.11+ with venv, Docker, kind, and kubectl (and cilium-cli when `CNI=cilium`).
+2. **venv**: creates `.venv` and installs korb.
+3. **validate**: runs `korb validate`.
+4. **up**: creates the `korb-poc` kind cluster. An existing cluster is reused.
+5. **health gate**: see [Health gate](#health-gate). Nothing is broken until it passes.
+6. **scenarios**: only if you opted in. Each one is applied, verified, reverted, and followed by a health re-check.
+7. **summary**: prints the result table and exits 0 only if everything passed.
+
+Expected output of a plain run:
+
+```
+== korb quick start summary ==
+CNI: kindnet
+
+STEP                           RESULT         HEALTH-AFTER
+HEALTH GATE                    PASS           -
+01-image-pull                  NOT SELECTED   -
+02-missing-configmap           NOT SELECTED   -
+03-unschedulable               NOT SELECTED   -
+04-no-endpoints                NOT SELECTED   -
+05-oomkilled                   NOT SELECTED   -
+
+Failure scenarios were not run (none selected). To run them:
+  make quickstart SCENARIOS=all          # or SCENARIOS=1,4,5 (SCENARIOS=1 means only scenario 1)
+  poc/quickstart.sh all --scenarios all  # or --scenarios 1,4,5, or --with-failures
+
+OVERALL: PASS
+```
+
+With `make quickstart SCENARIOS=all`, each scenario row shows `PASS PASS` (RESULT, then HEALTH-AFTER). RESULT is `FAIL` if korb did not find the expected cause. HEALTH-AFTER is `FAIL` if the cluster was not healthy again after the revert; the run then stops and the remaining scenarios show `NOT RUN`. A scenario you did not select shows `NOT SELECTED`. OVERALL is `PASS` only when the health gate and every selected scenario and re-check passed, and the exit code mirrors it.
+
+### Quick start options
+
+Failure scenarios run only on explicit opt-in.
+
+| Make | Script | Meaning |
+|---|---|---|
+| `make quickstart` | `poc/quickstart.sh all` | Health gate only, no scenarios |
+| `make quickstart SCENARIOS=all` | `poc/quickstart.sh all --scenarios all` | Gate, then every scenario |
+| `make quickstart SCENARIOS=1,4,5` | `poc/quickstart.sh all --scenarios 1,4,5` | Gate, then scenarios 1, 4 and 5 |
+| `make quickstart CNI=cilium` | `poc/quickstart.sh all --cni cilium` | Same, on Cilium |
+| `make scenarios` | `poc/quickstart.sh scenarios` | On an existing cluster: gate, then all scenarios (or the `SCENARIOS` list) |
+
+Script flags:
+
+| Flag | Meaning |
+|---|---|
+| `--scenarios` or `--scenarios all` | Run every scenario |
+| `--scenarios 1,4,5` or `--scenarios=1,4,5` | Run these scenarios, in ascending order, duplicates removed |
+| `--with-failures` | Same as `--scenarios all` |
+| `--cni kindnet\|cilium` or `--cni=cilium` | Network plugin (same as `CNI`) |
+
+An unknown flag, a missing value, or a scenario number that has no directory in `poc/scenarios/` is a usage error (exit 64 or 2) before anything touches a cluster.
+
+Variables (set them on the `make` line or in the environment):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `CNI` | `kindnet` | `kindnet` or `cilium`; anything else is rejected with exit 2 |
+| `SCENARIOS` | empty | Unset, empty or `0` runs no scenarios; `all` runs every scenario; `1,3,5` runs a list. A single `1` means scenario 1 only, so use `all` to run everything |
+| `KORB_SCENARIOS` | empty | The variable behind `SCENARIOS`; the `--scenarios` flag overrides it |
+| `HEALTH_TIMEOUT` | `300` | Seconds to wait for nodes, kube-system pods, and the baseline rollout |
+| `GATE_SETTLE_TIMEOUT` | `30` | Seconds the gate lets `korb diagnose` settle to zero findings |
+| `RECHECK_TIMEOUT` | `120` | The same waits for the re-check after a revert |
+| `VERIFY_TIMEOUT` | `180` | Seconds to wait for korb to report the expected finding |
+| `KORB_NO_INSTALL` | unset | `1` never installs anything and only reports what is missing |
+| `KORB_BIN_DIR` | `/usr/local/bin` | Where kind, kubectl, and cilium are installed; sudo is used only if it isn't writable |
+| `KIND_VERSION` | `v0.27.0` | Pinned kind version |
+| `CILIUM_CLI_VERSION` | `v0.20.3` | Pinned cilium-cli version |
+| `CILIUM_VERSION` | `1.19.11` | Pinned Cilium version |
+
+The installers verify a sha256 for every download. The kind and cilium-cli checksums for the pinned versions are embedded in `poc/kind-bootstrap.sh`; kubectl's comes from its published `.sha256` file. If you change `CILIUM_CLI_VERSION`, also set `CILIUM_CLI_SHA256`. On a mismatch nothing is installed, and the script prints the expected and actual values.
+
+### Make targets
+
+| Target | What it does |
+|---|---|
+| `make quickstart` | prereqs, venv, validate, up, health gate, summary; scenarios only with `SCENARIOS=...` |
+| `make prereqs` | Checks (and installs unless `KORB_NO_INSTALL=1`) docker, kind, kubectl, and cilium-cli for `CNI=cilium` |
+| `make venv` | Creates `.venv` and installs korb |
+| `make validate` | Runs `korb validate` |
+| `make up` | Creates the cluster only, with no health gate |
+| `make healthy` | up plus the full health gate; stop here for a healthy cluster |
+| `make health` | Re-runs the health gate on the existing cluster (re-applies only the baseline) |
+| `make run-scenarios` | Runs the scenarios selected by `SCENARIOS`; needs a passed gate in the same run |
+| `make summary` | Prints the result table of the last run |
+| `make scenarios` | Health gate, then all scenarios (or the `SCENARIOS` list), then the summary |
+| `make scenario N=4` | Gate, one full apply, verify, revert cycle of scenario 4, then the gate again |
+| `make break N=3` | Refuses unless the gate passes; applies scenario 3, shows the diagnosis, and leaves it broken |
+| `make revert N=3` | Undoes scenario 3 and re-checks health |
+| `make cilium` | `make healthy` on Cilium with Hubble; stops before any breakage |
+| `make test` | Runs the test suite |
+| `make down` | Deletes the cluster |
+| `make clean` | Removes `.venv`, `.korb`, and `examples/.korb` only |
+| `make help` | Lists the targets |
+
+Re-running `make quickstart` or `make healthy` on an existing cluster works, and leaves exactly one baseline workload.
+
+### Health gate
+
+Before any `break.yaml` is applied, the gate must pass. It fails loudly at the first problem with the step, what is wrong, and what to do, and prints `HEALTH GATE FAILED`:
+
+- **b.** Every node is Ready and every kube-system pod is Ready (completed job pods are fine), within `HEALTH_TIMEOUT`. On a timeout it lists what is not ready. With Cilium it also requires the Cilium agent, operator, and Hubble relay pods.
+- **c.** The baseline workload (`poc/baseline/baseline.yaml`: namespace `korb-baseline`, an nginx Deployment with 2 replicas, a Service with endpoints, and a mounted ConfigMap) is applied with `kubectl apply`, and its rollout completes.
+- **d.** `korb diagnose --json` over the whole cluster reports zero findings of any severity. Any finding (rule, severity, target, fix), any probe error, a failing `korb diagnose`, or invalid JSON fails the gate.
+
+The decisions are made by `poc/healthgate.py` (stdlib only), which the scripts call. After each scenario is reverted, the same checks run again (with a wait for leftovers such as terminating namespaces) before the next scenario is applied. Ctrl-C or a TERM signal during a scenario still reverts that scenario first.
+
+### Cilium
+
+The default network plugin is kindnet: it is faster, needs no extra downloads, and works on every Docker host, including old kernels. Cilium is opt-in because it needs a recent kernel with eBPF.
+
+```bash
+make cilium                      # healthy cluster on Cilium with Hubble, stops before any breakage
+make quickstart CNI=cilium       # the same flow as the default, on Cilium
+make healthy CNI=cilium          # or: make up CNI=cilium
+make quickstart CNI=cilium SCENARIOS=all
+```
+
+With `CNI=cilium`, kind uses `poc/kind-config-cilium.yaml`, which has the same nodes and port mappings as `poc/kind-config.yaml` but sets `networking.disableDefaultCNI: true` and `networking.kubeProxyMode: "none"`. A test keeps the two files in step. The script then creates the cluster, installs Cilium (`cilium install --version 1.19.11 --set kubeProxyReplacement=true --set k8sServiceHost=korb-poc-control-plane --set k8sServicePort=6443 --set operator.replicas=1`), waits for `cilium status`, enables Hubble, waits again, and then waits for the nodes to be Ready. Nodes only become Ready after Cilium is installed. cilium-cli v0.20.3 is installed from a checksum-verified release when it is missing.
+
+Re-running with the same CNI reuses the cluster and skips the Cilium install. If the existing `korb-poc` cluster was built with the other CNI, the script stops and tells you to run `make down` and retry. It reads the CNI from the cluster itself (the `cilium` or `kindnet` DaemonSet in kube-system).
+
+Reach Hubble with:
+
+```bash
+cilium hubble ui                 # opens the UI (run `cilium hubble enable --ui` first if it is not enabled)
+cilium hubble port-forward &     # then, with the hubble CLI installed: hubble observe
+```
+
+**WSL2:** Cilium needs a recent WSL2 kernel with eBPF support. Run `wsl --update` and check `uname -r`; 5.10 is the minimum and newer is recommended. Some advanced features may be flaky on WSL2. If Cilium doesn't come up, fall back to the default kindnet.
+
+Cilium and the scenarios: each `break.yaml` was checked for anything that depends on the network plugin (image pulls, DNS, Service endpoints, OOM, scheduling). All five break at a layer Cilium doesn't change, so each should produce the same finding. The bad image tag (01) and the missing ConfigMap (02) fail in the kubelet and container runtime. The 64 CPU request (03) is decided by the scheduler. The Service selector mismatch (04) is decided by the EndpointSlice controller, not by kube-proxy or Cilium's kube-proxy replacement. The 32Mi memory limit (05) is enforced by the kernel's cgroup. The offline test fixtures cover the engine side with Cilium and Hubble pods present, but I could not run these scenarios on a real Cilium cluster here.
 
 ## Commands
 
@@ -158,7 +298,15 @@ Results are cached in `cache_dir` by each file's sha256, so unchanged files are 
 | 04 | Service selects `app: web`, pods are labeled `app: api` | No endpoints: selector mismatch |
 | 05 | 32Mi memory limit on a process that allocates 128Mi | OOMKilled: memory limit too low |
 
-Each scenario in `poc/scenarios/` contains `break.yaml`, its rule and probe rows, and `expected.json`. Apply one with `poc/kind-bootstrap.sh break <n>`, check it with `verify <n>`, and undo it with `reset <n>`. On a healthy cluster, korb reports no high or critical findings.
+Each scenario in `poc/scenarios/` contains `break.yaml`, its rule and probe rows, and `expected.json`. Scenarios are discovered from the `NN-*` directories, so a new directory (such as `06-foo`) is picked up and run in numeric order. Run them all with `make quickstart SCENARIOS=all`, pick some with `SCENARIOS=1,4,5`, or work on one at a time:
+
+```bash
+make break N=3       # gate, apply scenario 3, show the diagnosis, leave it broken
+make revert N=3      # undo it and re-check health
+make scenario N=3    # gate, apply, verify, revert, gate again
+```
+
+The lower-level `poc/kind-bootstrap.sh break <n>`, `verify <n>`, and `reset <n>` still work. With the health gate passed and the baseline workload running, korb reports no findings at all.
 
 ## Repository layout
 
@@ -167,8 +315,16 @@ korb/
   korb/          Python engine (cli, config, loader, validate, merge, cel_eval, fetch, diagnose, scaffold)
   schemas/       JSON Schemas for korb.json, layers, rules, probes, values, and secrets
   examples/      sample korb.json, builtin and team layers, values, and secrets
-  poc/           kind bootstrap script, cluster config, and the five scenarios
-  tests/         unit tests, broken fixtures, and end-to-end tests
+  poc/           the POC cluster, health gate, and scenarios
+    quickstart.sh            driver behind the make targets
+    kind-bootstrap.sh        installers, cluster up/down, health gate, scenario break/reset/verify
+    healthgate.py            stdlib JSON checks the health gate uses
+    kind-config.yaml         kind cluster config (kindnet, the default)
+    kind-config-cilium.yaml  same nodes and ports, default CNI and kube-proxy disabled
+    baseline/baseline.yaml   healthy workload the gate deploys
+    scenarios/               the five failure scenarios
+  Makefile       quick start targets
+  tests/         unit tests, broken fixtures, stub-based flow tests, and end-to-end tests
   docs/          design docs, including POC-SPEC.md
 ```
 

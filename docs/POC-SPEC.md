@@ -1,4 +1,4 @@
-# korb: Proof-of-Concept Spec (for Claude Code)
+# korb: Proof-of-Concept Spec
 
 > Status: approved 2026-12-08
 > Repo: github.com/iancaseydouglas/korb (private)
@@ -36,8 +36,9 @@ korb/
     values/kind-korb-poc.json
     secrets/kind-korb-poc.json
   poc/
-    kind-bootstrap.sh
-    kind-config.yaml
+    kind-bootstrap.sh  quickstart.sh  healthgate.py
+    kind-config.yaml  kind-config-cilium.yaml
+    baseline/baseline.yaml
     scenarios/01-image-pull/ 02-missing-configmap/ 03-unschedulable/ 04-no-endpoints/ 05-oomkilled/
   tests/
   docs/POC-SPEC.md
@@ -141,8 +142,8 @@ Each scenario folder holds `break.yaml`, the rule and probe rows for it (placed 
 - No cloud integrations beyond kind.
 - No session folders, `distill`, rule packs, SQLite search index, or community harvesting yet. Keep the design open for all of them.
 
-## 12. Build order (IMPORTANT for Claude)
-Ian approved the spec on 2026-12-08 and wants nothing built by hand. Claude Code builds everything, in this order:
+## 12. Build order
+Ian approved the spec on 2026-12-08. Build in this order:
 1. **Core:** the schemas in `schemas/`, `config.py` (the `korb.json` loader and layer resolution), `loader.py`, `merge.py`, `validate.py`, the example data in `examples/`, and their unit tests, including the deliberately broken fixtures.
 2. **Engine and CLI:** the CEL evaluator (`cel_eval.py`), the fetch actions (`fetch.py`), `diagnose.py`, `scaffold.py` (`rules new` and friends), and `cli.py`, with unit tests.
 3. **POC cluster:** `poc/kind-bootstrap.sh`, `poc/kind-config.yaml`, all five scenarios (01 to 05, including 04) with their rule and probe rows and `expected.json`, and the end-to-end tests.
@@ -155,3 +156,17 @@ Ian approved the spec on 2026-12-08 and wants nothing built by hand. Claude Code
 - Should findings include confidence scores in v1?
 - Is the name `korb` free on PyPI?
 - Should a layer be allowed to point outside the repo, for example to a team's directory in another git repo?
+
+## 14. Cilium option and health gate (addendum to section 8)
+
+### 14.1 Network plugin
+- `CNI=kindnet` (default) or `CNI=cilium`; anything else is rejected with exit code 2. kindnet stays the default because it is faster, needs no extra downloads, and works on every Docker host. Cilium is opt-in because it needs a recent kernel with eBPF (on WSL2: `wsl --update`, kernel 5.10 or newer).
+- `poc/kind-config-cilium.yaml` has the same nodes and port mappings as `kind-config.yaml` plus `networking.disableDefaultCNI: true` and `networking.kubeProxyMode: "none"`. A test asserts that the two files differ only in that block.
+- Cilium is installed with pinned versions (cilium-cli v0.20.3, Cilium 1.19.11, overridable through `CILIUM_CLI_VERSION` and `CILIUM_VERSION`): `cilium install --version 1.19.11 --set kubeProxyReplacement=true --set k8sServiceHost=korb-poc-control-plane --set k8sServicePort=6443 --set operator.replicas=1`, then `cilium status --wait`, `cilium hubble enable`, `cilium status --wait`, and finally a wait for all nodes to be Ready.
+- kind, kubectl, and cilium-cli downloads are architecture-aware (amd64, arm64) and verified against a sha256 before they are installed. `KORB_BIN_DIR` sets the install directory, and `KORB_NO_INSTALL=1` forbids installing anything.
+- An existing `korb-poc` cluster is reused when its CNI (read from its kube-system DaemonSets) matches the request. If it doesn't, the script fails and says to run `make down`.
+
+### 14.2 Health gate
+Nothing is broken until the gate passes: (a) prerequisites, venv, `korb validate`, and the cluster are up; (b) every node and every kube-system pod is Ready (plus the Cilium and Hubble pods for Cilium); (c) the baseline workload in `poc/baseline/baseline.yaml` is applied and rolled out; (d) `korb diagnose --json` over the whole cluster reports zero findings of any severity. The decision logic is in the stdlib-only `poc/healthgate.py`.
+
+A plain `make quickstart` stops after the gate. Scenarios run only on opt-in (`SCENARIOS=...`, `--scenarios`, `--with-failures`, or `make scenarios`). Each selected scenario is applied, verified, reverted, and followed by the same health check. A failed re-check stops the run, and the unrun scenarios are reported as NOT RUN.
