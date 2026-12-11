@@ -168,6 +168,9 @@ def load_values(config: Config, cluster: str, cache: ValidationCache | None = No
     p = _cluster_file(config.values_dir, cluster, "values")
     text, data = read_json_file(p)
     _check(cache, "values", p, text, data, lambda e: locate(text, e.parts))
+    if "kubeconfig" in data:
+        kubeconfig = Path(data["kubeconfig"]).expanduser()
+        data["kubeconfig"] = str(kubeconfig if kubeconfig.is_absolute() else (config.base_dir / kubeconfig).resolve())
     return data
 
 

@@ -87,7 +87,8 @@ def test_secret_values_not_in_evidence(loaded):
 
 
 @pytest.mark.parametrize("pid,labels,expected", [
-    ("kind://docker/x/n", {}, "kind"), ("aws:///us-east-1a/i-1", {}, "eks"),
+    ("kind://docker/x/n", {}, "kind"), ("docker:////workload-01-md-0-abc", {}, "capd"),
+    ("aws:///us-east-1a/i-1", {}, "eks"),
     ("azure:///subscriptions/x", {}, "aks"), ("gce://p/z/n", {}, "gke"),
     ("", {"eks.amazonaws.com/nodegroup": "g"}, "eks"),
     ("", {"kubernetes.azure.com/cluster": "c"}, "aks"),

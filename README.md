@@ -9,7 +9,7 @@
 **korb looks deep into your Kubernetes cluster and sees *why* it is broken.** 
 
 
-korb is a CLI that diagnoses unhealthy or failing workloads and explains the cause with evidence and a fix. It works the same on EKS, AKS, GKE, bare metal, and local clusters.
+korb is a CLI that diagnoses unhealthy or failing workloads and explains the cause with evidence and a fix. It works the same on EKS, AKS, GKE, bare metal, Cluster API, and local clusters.
 
 
 ## How it works
@@ -214,7 +214,7 @@ Every command starts from `korb.json`, found in this order:
 }
 ```
 
-- **`values/<cluster>.json`** holds cluster-specific data, such as the context name, expected add-ons, and a provider override.
+- **`values/<cluster>.json`** holds cluster-specific data: how to reach the cluster, expected add-ons, and a provider override. It must set `context` (a context of the default kubeconfig), `kubeconfig` (a kubeconfig file; a relative path resolves from the directory that contains `korb.json`), or both.
 - **`secrets/<cluster>.json`** holds references only, for example `{"token": "env:KORB_TOKEN"}`.
 
 ## Layers
@@ -243,6 +243,34 @@ When a higher-priority layer defines an `id` that already exists, it merges into
 - Arrays follow a per-field strategy set in the schema (`x-merge`). `tags`, `refs`, `scope.providers`, and `scope.requires` take the union; `confirm` and `fetch` replace the earlier list.
 - `null` deletes a field.
 - `{"id":"x","enabled":false}` disables rule `x`.
+
+## Fleets: Cluster API, Flux, and Cilium
+
+`examples/layers/fleet` is an `org` layer for clusters that are built by Cluster API and configured by Flux. Add it to `layers` next to the builtin layer. Each rule requires the resource it inspects, so a rule is skipped on a cluster that doesn't serve that API.
+
+| Rule | Runs against | Reports |
+|---|---|---|
+| `flux-kustomization-failed` | management cluster | a Kustomization that is not Ready for a reason of its own |
+| `flux-kustomization-waiting` | management cluster | a Kustomization that only waits for a dependency (low severity) |
+| `flux-helmrelease-failed`, `flux-source-not-ready` | management cluster | a HelmRelease or OCIRepository that is not Ready |
+| `capi-control-plane-not-initialized`, `capi-machine-not-running` | management cluster | a Cluster without a control plane, a Machine that is not Running |
+| `node-not-ready`, `daemonset-not-fully-ready` | any cluster | a node that is not Ready, a DaemonSet with unready pods |
+| `cilium-bgp-peer-down` | workload cluster | a Cilium BGP session that is not established (from `CiliumBGPNodeConfig` status) |
+
+A fleet has one kubeconfig per cluster, so give each cluster a values file that names its kubeconfig and run korb once per cluster:
+
+```json
+{"schema_version": "1", "kubeconfig": "../.secrets/kubeconfigs/workload-01"}
+```
+
+```bash
+korb diagnose --cluster mgmt
+korb diagnose --cluster workload-01
+```
+
+Nodes created by the Cluster API Docker provider are detected as provider `capd`.
+
+[klu](../klu) uses this layer: its `make diagnose` generates the `korb.json` and values files for the clusters it has built and adds a layer of its own that replaces each `fix` with klu's commands.
 
 ## Writing rules
 
@@ -314,17 +342,9 @@ The lower-level `poc/kind-bootstrap.sh break <n>`, `verify <n>`, and `reset <n>`
 korb/
   korb/          Python engine (cli, config, loader, validate, merge, cel_eval, fetch, diagnose, scaffold)
   schemas/       JSON Schemas for korb.json, layers, rules, probes, values, and secrets
-  examples/      sample korb.json, builtin and team layers, values, and secrets
-  poc/           the POC cluster, health gate, and scenarios
-    quickstart.sh            driver behind the make targets
-    kind-bootstrap.sh        installers, cluster up/down, health gate, scenario break/reset/verify
-    healthgate.py            stdlib JSON checks the health gate uses
-    kind-config.yaml         kind cluster config (kindnet, the default)
-    kind-config-cilium.yaml  same nodes and ports, default CNI and kube-proxy disabled
-    baseline/baseline.yaml   healthy workload the gate deploys
-    scenarios/               the five failure scenarios
-  Makefile       quick start targets
-  tests/         unit tests, broken fixtures, stub-based flow tests, and end-to-end tests
+  examples/      sample korb.json, builtin, team and fleet layers, values, and secrets
+  poc/           kind bootstrap script, cluster config, and the five scenarios
+  tests/         unit tests, broken fixtures, and end-to-end tests
   docs/          design docs, including POC-SPEC.md
 ```
 

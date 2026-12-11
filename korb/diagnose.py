@@ -10,7 +10,7 @@ from . import cel_eval
 from .fetch import Backend, BackendError, redact, run_fetch
 from .merge import Merged
 
-PROVIDERS = ("kind", "eks", "aks", "gke", "generic")
+PROVIDERS = ("kind", "capd", "eks", "aks", "gke", "generic")
 _VERSION_RE = re.compile(r"v?(\d+)(?:\.(\d+))?(?:\.(\d+))?")
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 
@@ -24,7 +24,7 @@ def parse_version(text: str) -> tuple[int, ...]:
 
 
 def detect_provider(nodes: Iterable[Mapping[str, Any]], override: str = "") -> str:
-    """kind/eks/aks/gke/generic from node providerID and labels; values file may override."""
+    """kind/capd/eks/aks/gke/generic from node providerID and labels; values file may override."""
     if override:
         return override
     for node in nodes:
@@ -32,6 +32,8 @@ def detect_provider(nodes: Iterable[Mapping[str, Any]], override: str = "") -> s
         labels = node.get("metadata", {}).get("labels", {}) or {}
         if pid.startswith("kind://") or "io.x-k8s.kind.cluster" in labels:
             return "kind"
+        if pid.startswith("docker://"):
+            return "capd"
         if pid.startswith("aws://") or any(k.startswith("eks.amazonaws.com/") for k in labels):
             return "eks"
         if pid.startswith("azure://") or any(k.startswith("kubernetes.azure.com/") for k in labels):

@@ -85,7 +85,7 @@ korb/
 - Probes can't call code. Anything new needs a new fetch action in the engine.
 
 ### 4.5 Values and secrets files
-- `values/<cluster>.json` holds cluster-specific data such as the context name, expected add-ons, and the provider override.
+- `values/<cluster>.json` holds cluster-specific data such as the context name or a kubeconfig path, expected add-ons, and the provider override.
 - `secrets/<cluster>.json` holds references only, for example `{"token":"env:KORB_TOKEN"}`. They are resolved in memory and never logged.
 
 ## 5. Merge semantics

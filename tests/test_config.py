@@ -73,6 +73,32 @@ def test_load_values():
     assert v["context"] == "kind-korb-poc" and v["provider"] == "kind"
 
 
+def _values_config(tmp_path, values):
+    (tmp_path / "l").mkdir()
+    (tmp_path / "values").mkdir()
+    (tmp_path / "values" / "c.json").write_text(json.dumps(values))
+    (tmp_path / "korb.json").write_text('{"schema_version":"1","layers":["l"],"values":"values"}')
+    return cfg.load_config(tmp_path / "korb.json")
+
+
+def test_values_kubeconfig_replaces_context_and_resolves_from_korb_json(tmp_path):
+    c = _values_config(tmp_path, {"schema_version": "1", "kubeconfig": "kube/c"})
+    v = cfg.load_values(c, "c")
+    assert v["kubeconfig"] == str(tmp_path / "kube" / "c") and "context" not in v
+
+
+def test_values_absolute_kubeconfig_is_kept(tmp_path):
+    c = _values_config(tmp_path, {"schema_version": "1", "kubeconfig": "/abs/kube", "context": "x"})
+    assert cfg.load_values(c, "c")["kubeconfig"] == "/abs/kube"
+
+
+def test_values_need_context_or_kubeconfig(tmp_path):
+    c = _values_config(tmp_path, {"schema_version": "1", "provider": "kind"})
+    with pytest.raises(ValidationError) as exc:
+        cfg.load_values(c, "c")
+    assert exc.value.message == "must be an object that sets 'context' or 'kubeconfig'"
+
+
 def test_secret_resolution_is_in_memory_and_masked(tmp_path):
     c = cfg.load_config(EXAMPLES / "korb.json")
     s = cfg.resolve_secrets(c, "kind-korb-poc", {"KORB_TOKEN": "s3cr3t-value"})

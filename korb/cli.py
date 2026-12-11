@@ -190,7 +190,8 @@ def diagnose(namespace: Optional[str] = typer.Option(None, "--namespace", "-n", 
         if fixture:
             backend = make_backend("fake", fixture=fixture)
         else:
-            backend = make_backend("kubernetes", context=values.get("context"), token=token)
+            backend = make_backend("kubernetes", context=values.get("context"), token=token,
+                                   kubeconfig=values.get("kubeconfig"))
         outcome = run(backend, result.rules, result.probes, values, namespace)
     except KorbError as exc:
         raise _fail(exc)

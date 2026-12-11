@@ -222,16 +222,19 @@ class FakeBackend(Backend):
 class KubernetesBackend(Backend):
     """Read-only access through the official kubernetes client."""
 
-    def __init__(self, context: str | None = None, token: str | None = None) -> None:
+    def __init__(self, context: str | None = None, token: str | None = None,
+                 kubeconfig: str | None = None) -> None:
         from kubernetes import client, config, dynamic
         try:
             if token:
                 cfg = client.Configuration()
-                config.load_kube_config(context=context or None, client_configuration=cfg)
+                config.load_kube_config(config_file=kubeconfig or None, context=context or None,
+                                        client_configuration=cfg)
                 cfg.api_key = {"authorization": f"Bearer {token}"}
                 self._api = client.ApiClient(cfg)
             else:
-                self._api = config.new_client_from_config(context=context or None)
+                self._api = config.new_client_from_config(config_file=kubeconfig or None,
+                                                          context=context or None)
             self._dyn = dynamic.DynamicClient(self._api)
         except Exception as exc:  # kubeconfig / connection problems come in many types
             raise BackendError(f"cannot connect to cluster: {type(exc).__name__}: {_short(exc)}") from None
